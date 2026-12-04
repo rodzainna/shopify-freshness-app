@@ -12,15 +12,19 @@ vi.mock("../shopify.server", () => ({
   authenticate: { webhook: vi.fn() },
 }));
 
-vi.mock("../webhooks.server", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../webhooks.server")>()),
-  authenticateWebhookSafely: vi.fn(async () => ({
-    shop: "uninstall-test.myshopify.com",
-    session: undefined,
-    topic: "APP_UNINSTALLED",
-    webhookId: "uninstall-test-webhook",
-  })),
-}));
+vi.mock("../webhooks.server", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../webhooks.server")>();
+  return {
+    ...original,
+    isDuplicateWebhook: vi.fn(original.isDuplicateWebhook),
+    authenticateWebhookSafely: vi.fn(async () => ({
+      shop: "uninstall-test.myshopify.com",
+      session: undefined,
+      topic: "APP_UNINSTALLED",
+      webhookId: "uninstall-test-webhook",
+    })),
+  };
+});
 
 const shop = "uninstall-test.myshopify.com";
 const otherShop = "uninstall-other.myshopify.com";
@@ -64,6 +68,21 @@ describe("app/uninstalled webhook", () => {
 
   it("changes nothing when the same webhook arrives again", async () => {
     await markWebhookProcessed(webhookId, "APP_UNINSTALLED");
+
+    expect((await uninstall()).status).toBe(200);
+    expect(await shopsWithData([shop])).toEqual({
+      sessions: [shop],
+      locks: [shop],
+      plans: [shop],
+      discrepancies: [shop],
+      jobs: [shop],
+    });
+  });
+
+  it("rolls back when an overlapping delivery marked it first", async () => {
+    // The first delivery committed and the shop reinstalled after this one's check
+    await markWebhookProcessed(webhookId, "APP_UNINSTALLED");
+    vi.mocked(isDuplicateWebhook).mockResolvedValueOnce(false);
 
     expect((await uninstall()).status).toBe(200);
     expect(await shopsWithData([shop])).toEqual({
