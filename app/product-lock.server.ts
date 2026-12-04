@@ -1,11 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { Prisma } from "@prisma/client";
-import db from "./db.server";
+import db, { isUniqueViolation } from "./db.server";
 import { PRODUCT_GID } from "../shared/product-gid";
 
 export const PRODUCT_LOCK_TTL_MS = 30_000;
-
-const UNIQUE_CONSTRAINT_VIOLATION = "P2002";
 
 /** Returns a token to release with, or null if a live lock is held elsewhere. */
 export async function acquireProductLock(
@@ -26,12 +23,7 @@ export async function acquireProductLock(
     });
     return token;
   } catch (error) {
-    if (
-      !(error instanceof Prisma.PrismaClientKnownRequestError) ||
-      error.code !== UNIQUE_CONSTRAINT_VIOLATION
-    ) {
-      throw error;
-    }
+    if (!isUniqueViolation(error)) throw error;
   }
 
   // A single conditional update, so two callers can't both take over.
