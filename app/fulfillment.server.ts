@@ -90,18 +90,12 @@ async function planAndApply(
   const { plan, shortfall } = planFulfillment(read.batches, quantity, today);
   await db.$transaction([
     db.fulfillmentPlan.create({ data: { ...key, plan: toJson(plan) } }),
-    // Upsert: an uninstall deletes plans but keeps discrepancies
+    // Skip duplicates: an uninstall deletes plans but keeps discrepancies
     ...(shortfall
       ? [
-          db.fulfillmentDiscrepancy.upsert({
-            where: {
-              shop_fulfillmentId_productId_reason: {
-                ...key,
-                reason: shortfall.reason,
-              },
-            },
-            create: { ...key, ...shortfall },
-            update: {},
+          db.fulfillmentDiscrepancy.createMany({
+            data: { ...key, ...shortfall },
+            skipDuplicates: true,
           }),
         ]
       : []),
@@ -175,7 +169,7 @@ async function dropPlan(
   const key = { shop, fulfillmentId, productId };
   // deleteMany: a read can fail before the plan is saved
   await db.$transaction([
-    upsertDiscrepancy(key, reason),
+    saveDiscrepancy(key, reason),
     db.fulfillmentPlan.deleteMany({ where: key }),
   ]);
   console.warn(
@@ -188,15 +182,15 @@ async function recordStop(
   key: PlanKey,
   reason: DiscrepancyReason,
 ): Promise<void> {
-  await upsertDiscrepancy(key, reason);
+  await saveDiscrepancy(key, reason);
   console.warn(`Skipped ${key.productId} for ${key.fulfillmentId}: ${reason}`);
 }
 
-function upsertDiscrepancy(key: PlanKey, reason: DiscrepancyReason) {
-  return db.fulfillmentDiscrepancy.upsert({
-    where: { shop_fulfillmentId_productId_reason: { ...key, reason } },
-    create: { ...key, reason },
-    update: {},
+// Keeps an existing row, like the shortfall in planAndApply
+function saveDiscrepancy(key: PlanKey, reason: DiscrepancyReason) {
+  return db.fulfillmentDiscrepancy.createMany({
+    data: { ...key, reason },
+    skipDuplicates: true,
   });
 }
 

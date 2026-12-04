@@ -75,6 +75,16 @@ describe("saveFulfillmentJob", () => {
       products: [{ productId, quantity: 2 }],
     });
   });
+
+  it("saves one job when two deliveries overlap", async () => {
+    // Several rounds: an early one may not overlap while the pool opens connections
+    for (let round = 0; round < 5; round++) {
+      await db.fulfillmentJob.deleteMany({ where: key });
+      await expect(Promise.all([saveJob(), saveJob()])).resolves.toBeDefined();
+    }
+
+    expect(await db.fulfillmentJob.count({ where: key })).toBe(1);
+  });
 });
 
 describe("runFulfillmentJob", () => {
@@ -316,7 +326,7 @@ describe("runDueJobs", () => {
     }
     // The first job's claim fails
     vi.spyOn(db.fulfillmentJob, "updateMany").mockRejectedValueOnce(
-      new Error("Database is locked"),
+      new Error("Database unavailable"),
     );
 
     await runDueJobs(new Date("2020-01-15T12:00:00Z"));
