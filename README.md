@@ -89,7 +89,7 @@ A product's status is that of its worst in-stock batch, or **Not set** when it h
 
 - **Plain calendar dates.** Batches store `YYYY-MM-DD`. Days remaining is simple date subtraction in the shop's timezone, the way FEFO and inventory systems count it.
 - **Expired stock is never decremented.** FEFO skips expired batches, because packing teams shouldn't ship them. Anything that fresh stock can't cover is reported as a shortfall, never driven negative.
-- **A per-product lock** (Prisma, SQLite) serializes batch updates. Batches live in Shopify, not in the app's database, so a transaction can't protect them. The lock expires after 30 seconds, so a crashed holder frees it, and release only deletes the caller's own lock.
+- **A per-product lock** (Prisma, Postgres) serializes batch updates. Batches live in Shopify, not in the app's database, so a transaction can't protect them. The lock expires after 30 seconds, so a crashed holder frees it, and release only deletes the caller's own lock.
 - **Reply first, apply after.** Shopify allows 5 seconds for a webhook, and applying a fulfillment takes about 2 seconds per product. The webhook saves a job and replies at once. The job runs straight away, or from a sweep every 30 seconds after a restart. Temporary failures retry over about 4 hours, like Shopify's own retries, and a job plans against the shop date it was received.
 - **Save the plan, then write.** Shopify has no transaction across several metaobject writes, so each fulfillment's plan (target quantities, not deltas) is saved first. A retried job finishes a half-applied plan instead of decrementing twice. If a merchant edited the batches in between, the plan is dropped and recorded as a discrepancy.
 - **Shortfalls are recorded, not hidden.** When fresh stock can't cover a fulfillment, the gap is saved as an `oversell` or `expired_stock_only` discrepancy, along with deleted products, lists too long to read and writes Shopify rejects. A rejection is recorded instead of retried, so it can't block the product's later fulfillments.
@@ -124,14 +124,14 @@ Planned, not scheduled:
 
 ## Tech stack
 
-|                      |                                                                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| App framework        | React Router 7, `@shopify/shopify-app-react-router`                                                                                  |
-| UI                   | Polaris web components, Preact (admin extension)                                                                                     |
-| Data                 | Shopify metaobjects and metafields; Prisma with SQLite for sessions, webhook dedup, locks, fulfillment jobs, plans and discrepancies |
-| Shopify APIs         | Admin GraphQL API and webhooks, version 2026-07                                                                                      |
-| Language and runtime | TypeScript (ES2024), Node.js 22.12 or newer                                                                                          |
-| Tests                | Vitest, against a separate SQLite test database                                                                                      |
+|                      |                                                                                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| App framework        | React Router 7, `@shopify/shopify-app-react-router`                                                                                      |
+| UI                   | Polaris web components, Preact (admin extension)                                                                                         |
+| Data                 | Shopify metaobjects and metafields; Prisma with PostgreSQL for sessions, webhook dedup, locks, fulfillment jobs, plans and discrepancies |
+| Shopify APIs         | Admin GraphQL API and webhooks, version 2026-07                                                                                          |
+| Language and runtime | TypeScript (ES2024), Node.js 22.12 or newer                                                                                              |
+| Tests                | Vitest, against a separate Postgres test database                                                                                        |
 
 ### Dependency pins
 
@@ -163,15 +163,18 @@ test/            test database helpers and an in-memory Shopify for the fulfillm
 
 ## Running locally
 
-You need Node.js 22.12 or newer, a [Shopify Partner](https://www.shopify.com/partners) account and a development store.
+You need Node.js 22.12 or newer, Docker (for example OrbStack or Docker Desktop), a [Shopify Partner](https://www.shopify.com/partners) account and a development store.
 
 ```shell
 npm install
-echo 'DATABASE_URL="file:dev.sqlite"' > .env   # the CLI supplies the Shopify credentials
+docker compose up -d --wait       # start the local Postgres from compose.yaml
+echo 'DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5432/freshness"' > .env
 npm run config:link               # connect the config to your own app
-npm run setup                     # generate the Prisma client and create the database
+npm run setup                     # generate the Prisma client and apply the migrations
 npm run dev                       # start the app and tunnel through the Shopify CLI
 ```
+
+The Shopify CLI supplies the app's credentials, so `.env` only needs the database URL.
 
 Subscribing to `fulfillments/create` needs **protected customer data** access. Select it in your app's dashboard under API access requests, and complete the data protection details. No customer fields are needed.
 
@@ -194,7 +197,7 @@ Besides the example-based tests:
   - an editor save whose write landed but whose response was lost, and an editor list write refused because the list changed
 - **The per-product lock** is tested with many simultaneous callers, and checked never to run two updates of one product at once.
 
-Tests that touch the database recreate `prisma/test.sqlite` from the migrations on every run, so they never touch development data. Git hooks run lint-staged on commit, check commit messages against Conventional Commits, and run every check above (plus a format check) before a push.
+Tests that touch the database use their own `freshness_test` database in the same container, recreated from the migrations on every run, so they never touch development data. Start the container first. Git hooks run lint-staged on commit, check commit messages against Conventional Commits, and run every check above (plus a format check) before a push.
 
 ## Privacy
 

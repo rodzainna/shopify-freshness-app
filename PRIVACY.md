@@ -30,7 +30,7 @@ The app doesn't sell, share or transfer data to third parties, and it doesn't us
 ## Security
 
 - **In transit:** data travels over HTTPS.
-- **At rest:** the database is a SQLite file on a full-disk-encrypted machine. A production deployment must use storage that is encrypted at rest.
+- **At rest:** the development database is Postgres in a local Docker container on a full-disk-encrypted machine. A production deployment must use storage that is encrypted at rest.
 - **Scope:** the app is installed only on a development store.
 
 ## Data processing terms
