@@ -37,6 +37,20 @@ describe("webhook dedup", () => {
       markWebhookProcessed(testWebhookId, "app/uninstalled"),
     ).resolves.toBeUndefined();
   });
+
+  it("marks a webhook once when two deliveries overlap", async () => {
+    const mark = () => markWebhookProcessed(testWebhookId, "app/uninstalled");
+
+    // Several rounds: an early one may not overlap while the pool opens connections
+    for (let round = 0; round < 5; round++) {
+      await db.processedWebhook.deleteMany({ where: { id: testWebhookId } });
+      await expect(Promise.all([mark(), mark()])).resolves.toBeDefined();
+    }
+
+    expect(
+      await db.processedWebhook.count({ where: { id: testWebhookId } }),
+    ).toBe(1);
+  });
 });
 
 describe("authenticateWebhookSafely", () => {

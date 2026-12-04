@@ -115,7 +115,7 @@ describe("withProductLock", () => {
 
   it("keeps the work's result when releasing the lock fails", async () => {
     vi.spyOn(db.productLock, "deleteMany").mockRejectedValueOnce(
-      new Error("database is locked"),
+      new Error("database unavailable"),
     );
     const logError = vi.spyOn(console, "error").mockImplementation(() => {});
 

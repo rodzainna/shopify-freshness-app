@@ -1,9 +1,8 @@
 import type { ActionFunctionArgs } from "react-router";
-import db from "../db.server";
+import db, { isUniqueViolation } from "../db.server";
 import {
   authenticateWebhookSafely,
   isDuplicateWebhook,
-  processedWebhookQuery,
 } from "../webhooks.server";
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -21,13 +20,21 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   // Discrepancies are kept until shop/redact, so a quick reinstall keeps them.
   // Marked in the same transaction, so a retry after a reinstall can't delete the new session.
   const where = { shop };
-  await db.$transaction([
-    db.session.deleteMany({ where }),
-    db.productLock.deleteMany({ where }),
-    db.fulfillmentPlan.deleteMany({ where }),
-    db.fulfillmentJob.deleteMany({ where }),
-    processedWebhookQuery(webhookId, topic),
-  ]);
+  try {
+    await db.$transaction([
+      db.session.deleteMany({ where }),
+      db.productLock.deleteMany({ where }),
+      db.fulfillmentPlan.deleteMany({ where }),
+      db.fulfillmentJob.deleteMany({ where }),
+      // create, not skip duplicates: an overlapping delivery must fail and roll back
+      db.processedWebhook.create({ data: { id: webhookId, topic } }),
+    ]);
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+    console.info(
+      `Overlapping ${topic} webhook ${webhookId} for ${shop}, rolled back`,
+    );
+  }
 
   return new Response();
 };

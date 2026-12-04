@@ -46,16 +46,16 @@ export function saveFulfillmentJob({
   products,
   receivedAt,
 }: JobKey & { products: ProductQuantity[]; receivedAt: Date }) {
-  return db.fulfillmentJob.upsert({
-    where: { shop_fulfillmentId: { shop, fulfillmentId } },
-    create: {
+  // Skip duplicates: a repeat delivery keeps the existing job as it is
+  return db.fulfillmentJob.createMany({
+    data: {
       shop,
       fulfillmentId,
       products: products as unknown as Prisma.InputJsonValue,
       receivedAt,
       nextRunAt: receivedAt,
     },
-    update: {},
+    skipDuplicates: true,
   });
 }
 

@@ -10,11 +10,10 @@ export async function isDuplicateWebhook(webhookId: string): Promise<boolean> {
 
 // A query, so a caller can run it in the same transaction as its own writes
 export function processedWebhookQuery(webhookId: string, topic: string) {
-  // Upsert: an overlapping retry of the same webhook may have marked it first
-  return db.processedWebhook.upsert({
-    where: { id: webhookId },
-    create: { id: webhookId, topic },
-    update: {},
+  // ON CONFLICT DO NOTHING: an overlapping retry may have marked it first
+  return db.processedWebhook.createMany({
+    data: { id: webhookId, topic },
+    skipDuplicates: true,
   });
 }
 
