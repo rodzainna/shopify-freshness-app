@@ -33,12 +33,14 @@ function setup(options?: Parameters<typeof fakeShopify>[0]) {
   return { shopify, fulfill };
 }
 
-const discrepancies = () =>
-  db.fulfillmentDiscrepancy.findMany({
-    where: { shop },
-    select: { fulfillmentId: true, reason: true, shortfall: true },
-    orderBy: { reason: "asc" },
-  });
+// Sorted here because Postgres orders enums by declaration, not A–Z.
+const discrepancies = async () =>
+  (
+    await db.fulfillmentDiscrepancy.findMany({
+      where: { shop },
+      select: { fulfillmentId: true, reason: true, shortfall: true },
+    })
+  ).sort((a, b) => a.reason.localeCompare(b.reason));
 
 beforeEach(async () => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
