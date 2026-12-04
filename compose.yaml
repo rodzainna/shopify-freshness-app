@@ -1,0 +1,27 @@
+# Local Postgres for development. Production uses Supabase.
+services:
+  db:
+    # Same major version as Supabase.
+    image: postgres:17
+    environment:
+      # Local-only credentials, read only when the volume is first created;
+      # after changing them, run `docker compose down -v`.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: freshness
+    # If 5432 is taken, set POSTGRES_PORT in your shell or .env,
+    # and use the same port in DATABASE_URL.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18+ images mount at /var/lib/postgresql instead.
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+volumes:
+  db-data:
