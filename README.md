@@ -136,7 +136,7 @@ Planned, not scheduled:
 
 ### Dependency pins
 
-- **React Router is pinned to 7.18.2** (`react-router`, `@react-router/*`). 7.18.3 tightened action-origin checks, so every action returns `400 Bad Request` under `shopify app dev` and behind TLS-terminating proxies ([template issue #279](https://github.com/Shopify/shopify-app-template-react-router/issues/279)).
+- **React Router is pinned to 7.18.7** (`react-router`, `@react-router/*`). Since 7.18.3, actions compare the browser's full `Origin` with the request URL, and `@react-router/serve` doesn't trust proxies, so behind a TLS-terminating proxy the scheme differs and sign-in form posts return `400 Bad Request` ([template issue #279](https://github.com/Shopify/shopify-app-template-react-router/issues/279)). `react-router.config.ts` allows the app's own host, taken from `SHOPIFY_APP_URL`, which `shopify app dev` sets to its tunnel. A deployed build needs `SHOPIFY_APP_URL` at build time (the Dockerfile requires it as a build argument), or every action returns 400.
 - **`qs` is forced to `^6.16.0`** through `overrides`, to clear [CVE-2026-82562](https://github.com/advisories/GHSA-x5fp-wj9c-mxmx) and [CVE-2026-82417](https://github.com/advisories/GHSA-4mjr-xmp4-gh2g), which reach the app through `@react-router/serve` → `express@4`.
 - **`p-map` is forced to `^4.0.0`**, which came with the Shopify template. Its reason isn't documented there.
 - **Prisma stays on 6.** Shopify's session storage adapter only supports Prisma 6 ([shopify-app-js#2949](https://github.com/Shopify/shopify-app-js/issues/2949)). `@prisma/config`'s `deepmerge-ts` is forced to `^8.0.2` to clear [GHSA-ggr8-5vv4-36mx](https://github.com/advisories/GHSA-ggr8-5vv4-36mx) in the Prisma CLI's config loader, which pins 7.1.5.
