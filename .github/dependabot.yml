@@ -19,10 +19,8 @@ updates:
       react:
         patterns: [react, react-dom, "@types/react", "@types/react-dom"]
         update-types: [major]
-      # The session storage package is built against a specific Prisma major.
       prisma:
-        patterns:
-          [prisma, "@prisma/*", "@shopify/shopify-app-session-storage-prisma"]
+        patterns: [prisma, "@prisma/*"]
         update-types: [major]
       shopify:
         patterns: ["@shopify/*"]
@@ -46,6 +44,15 @@ updates:
       - dependency-name: react-router
         update-types: ["version-update:semver-major"]
       - dependency-name: "@react-router/*"
+        update-types: ["version-update:semver-major"]
+      # @shopify/shopify-app-session-storage-prisma (peers prisma ^6.19.0 and @prisma/client
+      # ^6.19.0) does not support Prisma 7, so a major would break the install. Lift this rule
+      # once Shopify publishes a session storage release that supports Prisma 7.
+      # Ignore rules also apply to security updates, so this skips a security fix that ships
+      # only in a new major. Prisma 6 still gets its own patches.
+      - dependency-name: prisma
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
         update-types: ["version-update:semver-major"]
       # The types follow the oldest Node the app supports (engines: >=22.12), not the newest.
       # This also blocks the matching major: remove it when moving that floor.
