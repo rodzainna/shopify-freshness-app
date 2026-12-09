@@ -14,7 +14,7 @@
     "start": "react-router-serve ./build/server/index.js",
     "docker-start": "npm run setup && npm run start",
     "setup": "prisma generate && prisma migrate deploy",
-    "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
+    "lint": "oxlint",
     "shopify": "shopify",
     "prisma": "prisma",
     "graphql-codegen": "graphql-codegen",
@@ -28,7 +28,7 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,cjs,mjs}": [
-      "eslint --fix",
+      "oxlint --fix --no-error-on-unmatched-pattern",
       "prettier --write"
     ],
     "*.{json,md,yml,yaml}": [
@@ -60,24 +60,17 @@
     "@commitlint/config-conventional": "^21.2.3",
     "@shopify/api-codegen-preset": "^1.2.0",
     "@shopify/polaris-types": "^1.0.1",
-    "@types/eslint": "^9.6.1",
     "@types/node": "^22.18.8",
     "@types/react": "^18.3.25",
     "@types/react-dom": "^18.3.7",
-    "@typescript-eslint/eslint-plugin": "^6.21.0",
-    "@typescript-eslint/parser": "^6.21.0",
-    "eslint": "^8.57.1",
-    "eslint-import-resolver-typescript": "^3.10.1",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^4.6.2",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "graphql-config": "^5.1.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.5.1",
+    "oxlint": "^1.97.0",
     "prettier": "^3.6.2",
     "prisma": "^6.16.3",
-    "typescript": "^5.9.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^6.4.5",
     "vitest": "^5.0.5"
   },
@@ -95,23 +88,18 @@
     },
     "@graphql-codegen/plugin-helpers": {
       "lodash": "^4.18.1"
-    },
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "^9.0.9"
     }
   },
   "resolutions": {
     "qs": "^6.16.0",
     "@prisma/config/deepmerge-ts": "^8.0.2",
-    "@graphql-codegen/plugin-helpers/lodash": "^4.18.1",
-    "@typescript-eslint/typescript-estree/minimatch": "^9.0.9"
+    "@graphql-codegen/plugin-helpers/lodash": "^4.18.1"
   },
   "pnpm": {
     "overrides": {
       "qs": "^6.16.0",
       "@prisma/config>deepmerge-ts": "^8.0.2",
-      "@graphql-codegen/plugin-helpers>lodash": "^4.18.1",
-      "@typescript-eslint/typescript-estree>minimatch": "^9.0.9"
+      "@graphql-codegen/plugin-helpers>lodash": "^4.18.1"
     }
   },
   "author": "rodzainna"
