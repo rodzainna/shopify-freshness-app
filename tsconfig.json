@@ -16,7 +16,6 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "target": "ES2024",
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./*"]
     },
