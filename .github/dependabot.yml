@@ -1,0 +1,56 @@
+version: 2
+
+updates:
+  # Minor and patch updates come in one weekly pull request. Majors get their own, shared by
+  # packages that must move together. TypeScript is always separate: its minors can break types.
+  # A new version waits a week. Security updates do not.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      # Pinned to one exact version together, so they must always move together.
+      react-router:
+        patterns: [react-router, "@react-router/*"]
+        update-types: [minor, patch]
+      react:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+        update-types: [major]
+      # The session storage package is built against a specific Prisma major.
+      prisma:
+        patterns:
+          [prisma, "@prisma/*", "@shopify/shopify-app-session-storage-prisma"]
+        update-types: [major]
+      shopify:
+        patterns: ["@shopify/*"]
+        update-types: [major]
+      vite:
+        patterns: [vite, "@vitejs/*", vitest, "@vitest/*"]
+        update-types: [major]
+      commitlint:
+        patterns: ["@commitlint/*"]
+        update-types: [major]
+      dependencies:
+        patterns: ["*"]
+        exclude-patterns: [typescript, "@typescript/native"]
+        update-types: [minor, patch]
+    ignore:
+      # @shopify/shopify-app-react-router only supports React Router 7 (it peers
+      # react-router ^7.6.2), so a major would break the install. Lift this rule once Shopify
+      # supports React Router 8 (Shopify/shopify-app-js#3319).
+      # Ignore rules also apply to security updates, so this skips a security fix that ships
+      # only in a new major. React Router 7 still gets its own patches.
+      - dependency-name: react-router
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@react-router/*"
+        update-types: ["version-update:semver-major"]
+      # The types follow the oldest Node the app supports (engines: >=22.12), not the newest.
+      # This also blocks the matching major: remove it when moving that floor.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: chore
+      include: scope
