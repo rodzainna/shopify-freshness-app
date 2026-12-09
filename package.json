@@ -40,7 +40,7 @@
     "node": ">=22.12"
   },
   "dependencies": {
-    "@prisma/client": "^6.16.3",
+    "@prisma/client": "^7.10.1",
     "@react-router/dev": "7.18.7",
     "@react-router/fs-routes": "7.18.7",
     "@react-router/node": "7.18.7",
@@ -48,7 +48,7 @@
     "@shopify/app-bridge-react": "^4.3.1",
     "@shopify/cli": "4.8.0",
     "@shopify/shopify-app-react-router": "^1.2.1",
-    "@shopify/shopify-app-session-storage-prisma": "^9.0.0",
+    "@shopify/shopify-app-session-storage-prisma": "^11.0.5",
     "isbot": "^5.2.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -69,7 +69,7 @@
     "lint-staged": "^17.6.3",
     "oxlint": "^1.97.0",
     "prettier": "^3.10.1",
-    "prisma": "^6.16.3",
+    "prisma": "^7.10.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^6.4.5",
     "vitest": "^5.1.2"
