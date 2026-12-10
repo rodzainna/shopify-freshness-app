@@ -16,9 +16,6 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "target": "ES2024",
-    "paths": {
-      "@/*": ["./*"]
-    },
     "types": [
       "@react-router/node",
       "vite/client",
