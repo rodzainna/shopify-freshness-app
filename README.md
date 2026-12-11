@@ -131,7 +131,7 @@ Planned, not scheduled:
 | UI                   | Polaris web components, Preact (admin extension)                                                                                         |
 | Data                 | Shopify metaobjects and metafields; Prisma with PostgreSQL for sessions, webhook dedup, locks, fulfillment jobs, plans and discrepancies |
 | Shopify APIs         | Admin GraphQL API and webhooks, version 2026-07                                                                                          |
-| Language and runtime | TypeScript (ES2024), Node.js 22.12 or newer                                                                                              |
+| Language and runtime | TypeScript (ES2024), Node.js 26 or newer                                                                                                 |
 | Tests                | Vitest, against a separate Postgres test database                                                                                        |
 
 ### Dependency pins
@@ -165,7 +165,7 @@ test/            test database helpers and an in-memory Shopify for the fulfillm
 
 ## Running locally
 
-You need Node.js 22.12 or newer, Docker (for example OrbStack or Docker Desktop), a [Shopify Partner](https://www.shopify.com/partners) account and a development store.
+You need Node.js 26 or newer, Docker (for example OrbStack or Docker Desktop), a [Shopify Partner](https://www.shopify.com/partners) account and a development store.
 
 ```shell
 npm install

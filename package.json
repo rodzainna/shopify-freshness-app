@@ -37,7 +37,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=26"
   },
   "dependencies": {
     "@prisma/client": "^6.16.3",
@@ -59,7 +59,7 @@
     "@commitlint/config-conventional": "^21.2.3",
     "@shopify/api-codegen-preset": "^1.2.0",
     "@shopify/polaris-types": "^1.0.1",
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.6.12",
     "@types/react": "^18.3.25",
     "@types/react-dom": "^18.3.7",
     "@typescript/native": "npm:typescript@^7.0.2",
