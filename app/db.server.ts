@@ -1,7 +1,6 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 
 declare global {
-  // oxlint-disable-next-line no-var
   var prismaGlobal: PrismaClient;
 }
 
