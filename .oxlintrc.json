@@ -73,14 +73,8 @@
   },
   "overrides": [
     {
-      "files": ["**/*.{ts,tsx}"],
+      "files": ["**/*.{js,jsx,ts,tsx}"],
       "rules": {
-        "import/default": "error",
-        "import/export": "error",
-        "import/namespace": "error",
-        "import/no-duplicates": "warn",
-        "import/no-named-as-default": "warn",
-        "import/no-named-as-default-member": "warn",
         "jsx-a11y/alt-text": "error",
         "jsx-a11y/anchor-has-content": "error",
         "jsx-a11y/anchor-is-valid": "error",
@@ -204,11 +198,6 @@
         "jsx-a11y/role-supports-aria-props": "error",
         "jsx-a11y/scope": "error",
         "jsx-a11y/tabindex-no-positive": "error",
-        "no-array-constructor": "error",
-        "no-var": "error",
-        "prefer-const": "error",
-        "prefer-rest-params": "error",
-        "prefer-spread": "error",
         "react/display-name": "error",
         "react/exhaustive-deps": "warn",
         "react/jsx-key": "error",
@@ -232,7 +221,23 @@
           }
         ],
         "react/require-render-return": "error",
-        "react/rules-of-hooks": "error",
+        "react/rules-of-hooks": "error"
+      }
+    },
+    {
+      "files": ["**/*.{ts,tsx}"],
+      "rules": {
+        "import/default": "error",
+        "import/export": "error",
+        "import/namespace": "error",
+        "import/no-duplicates": "warn",
+        "import/no-named-as-default": "warn",
+        "import/no-named-as-default-member": "warn",
+        "no-array-constructor": "error",
+        "no-var": "error",
+        "prefer-const": "error",
+        "prefer-rest-params": "error",
+        "prefer-spread": "error",
         "typescript/ban-ts-comment": "error",
         "typescript/ban-types": "error",
         "typescript/no-duplicate-enum-values": "error",
@@ -252,7 +257,6 @@
     {
       "files": ["**/*.{js,jsx,cjs,mjs}"],
       "env": {
-        "node": true,
         "commonjs": true
       },
       "rules": {
@@ -271,6 +275,17 @@
         "no-undef": "error",
         "no-unreachable": "error",
         "no-unsafe-negation": "error"
+      }
+    },
+    {
+      "files": [
+        "vite.config.{js,ts}",
+        ".graphqlrc.{js,ts}",
+        "**/shopify.server.{js,ts}",
+        "**/*.server.{js,ts}"
+      ],
+      "env": {
+        "node": true
       }
     }
   ]

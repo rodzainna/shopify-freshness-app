@@ -9,7 +9,6 @@ import type { ProductQuantity } from "../shared/fulfillment";
 type JobKey = Pick<FulfillmentJob, "shop" | "fulfillmentId">;
 
 declare global {
-  // oxlint-disable-next-line no-var
   var fulfillmentJobSweep: ReturnType<typeof setInterval> | undefined;
 }
 
