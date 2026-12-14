@@ -31,10 +31,13 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   console.info(`Received ${topic} webhook ${webhookId} for ${shop}`);
 
   const fulfillmentId = toFulfillmentGid(payload);
+  // No admin can also mean a refused token refresh, so look for the session
+  const installed =
+    Boolean(admin) || (await db.session.count({ where: { shop } })) > 0;
   // No session means the app was uninstalled, so there's nothing to update
-  if (!admin || !fulfillmentId) {
+  if (!installed || !fulfillmentId) {
     console.warn(
-      `Skipping ${topic} webhook ${webhookId}: ${admin ? "no fulfillment id" : "no session"}`,
+      `Skipping ${topic} webhook ${webhookId}: ${installed ? "no fulfillment id" : "no session"}`,
     );
     await markWebhookProcessed(webhookId, topic);
     return new Response();

@@ -54,6 +54,7 @@ const jobs = () => db.fulfillmentJob.findMany({ where: { shop } });
 async function clearTestData() {
   await db.processedWebhook.deleteMany({ where: { id: webhookId } });
   await db.fulfillmentJob.deleteMany({ where: { shop } });
+  await db.session.deleteMany({ where: { shop } });
 }
 
 describe("fulfillments/create webhook", () => {
@@ -79,6 +80,17 @@ describe("fulfillments/create webhook", () => {
     expect(await processed()).toEqual(
       expect.objectContaining({ topic: "FULFILLMENTS_CREATE" }),
     );
+    expect(runFulfillmentJob).toHaveBeenCalledWith({ shop, fulfillmentId });
+  });
+
+  it("saves the job when the token refresh was refused", async () => {
+    await db.session.create({
+      data: { id: `offline_${shop}`, shop, state: "", accessToken: "t" },
+    });
+
+    expect((await deliver(payload, null)).status).toBe(200);
+
+    expect(await jobs()).toHaveLength(1);
     expect(runFulfillmentJob).toHaveBeenCalledWith({ shop, fulfillmentId });
   });
 
