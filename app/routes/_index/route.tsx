@@ -1,7 +1,8 @@
-import type { LoaderFunctionArgs } from "react-router";
-import { redirect, Form, useLoaderData } from "react-router";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import { redirect, Form, useActionData, useLoaderData } from "react-router";
 
 import { login } from "../../shopify.server";
+import { loginErrorMessage } from "./error.server";
 
 import styles from "./styles.module.css";
 
@@ -15,8 +16,15 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return { showForm: Boolean(login) };
 };
 
+export const action = async ({ request }: ActionFunctionArgs) => {
+  const errors = loginErrorMessage(await login(request));
+
+  return { errors };
+};
+
 export default function App() {
   const { showForm } = useLoaderData<typeof loader>();
+  const errors = useActionData<typeof action>()?.errors;
 
   return (
     <div className={styles.index}>
@@ -27,7 +35,7 @@ export default function App() {
           have each fulfilled order use up the soonest-expiring batch first.
         </p>
         {showForm && (
-          <Form className={styles.form} method="post" action="/auth/login">
+          <Form className={styles.form} method="post">
             <label className={styles.label}>
               <span>Shop domain</span>
               <input
@@ -35,8 +43,14 @@ export default function App() {
                 type="text"
                 name="shop"
                 required
+                aria-invalid={errors?.shop ? true : undefined}
               />
               <span>e.g: my-shop-domain.myshopify.com</span>
+              {errors?.shop && (
+                <span className={styles.error} role="alert">
+                  {errors.shop}
+                </span>
+              )}
             </label>
             <button className={styles.button} type="submit">
               Log in

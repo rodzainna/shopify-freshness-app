@@ -121,12 +121,20 @@ function heldBy(job: FulfillmentJob): Prisma.FulfillmentJobWhereInput {
   };
 }
 
+function describeError(error: unknown): string {
+  // The library throws a Response, for example when a token refresh fails
+  if (error instanceof Response) {
+    return `${error.status} ${error.statusText}`.trim();
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
 async function recordFailure(
   job: FulfillmentJob,
   error: unknown,
   now: Date,
 ): Promise<void> {
-  const lastError = error instanceof Error ? error.message : String(error);
+  const lastError = describeError(error);
   const delay = RETRY_DELAYS_MS[job.attempts - 1];
   // No session means the app was uninstalled, so a retry can't succeed
   const giveUp = error instanceof SessionNotFoundError || delay === undefined;

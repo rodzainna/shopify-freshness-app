@@ -251,6 +251,24 @@ describe("runFulfillmentJob", () => {
     expect(shopify.batch(BATCH)?.quantity).toBe(5);
   });
 
+  it("keeps the status when Shopify fails with a Response", async () => {
+    setup();
+    vi.mocked(unauthenticated.admin).mockRejectedValue(
+      new Response(undefined, {
+        status: 500,
+        statusText: "Internal Server Error",
+      }),
+    );
+    await saveJob();
+
+    await runFulfillmentJob(key, afterMidnight);
+
+    expect(await job()).toMatchObject({
+      status: "pending",
+      lastError: "500 Internal Server Error",
+    });
+  });
+
   it("gives up at once when the shop has no session", async () => {
     setup();
     vi.mocked(unauthenticated.admin).mockRejectedValue(
