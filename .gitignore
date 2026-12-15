@@ -30,8 +30,7 @@ node_modules
 # Local planning docs (not published)
 SPEC.md
 HANDOFF.md
-tasks/plan.md
-tasks/todo.md
+/tasks/
 
 # Local editor and AI assistant config
 .cursor/
