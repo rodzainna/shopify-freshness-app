@@ -1,6 +1,9 @@
 .cache
 build
 node_modules
+# Shopify CLI state, including `app dev` logs.
+.shopify
+.shopify.lock
 # Secrets come from the host's environment, never baked into the image.
 .env
 .env.*
