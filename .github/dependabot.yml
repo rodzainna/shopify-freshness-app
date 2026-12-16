@@ -58,6 +58,25 @@ updates:
       # This also blocks the matching major: remove it when moving that floor.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # The majors below also skip a security fix that ships only in a new major.
+      # React 19 is a migration (type errors, new web component prop handling), needed for RR 8.
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      # Types must match the Polaris script: 1.x for polaris-1.js, loaded in app/polaris.ts.
+      - dependency-name: "@shopify/polaris-types"
+        update-types: ["version-update:semver-major"]
+      # Shopify's UI extension docs specify preact ^10.10.x.
+      - dependency-name: preact
+        update-types: ["version-update:semver-major"]
+      # GraphQL codegen depends on graphql-config 5, so 6 would only install a second copy.
+      - dependency-name: graphql-config
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore
       include: scope
